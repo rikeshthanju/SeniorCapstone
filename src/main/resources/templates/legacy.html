@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Original inventory records | Start 1 Spark</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/forms.js" defer></script>
+</head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main>
+    <!-- Admins use this page to look up entries from the original spreadsheet. -->
+    <h1>Original inventory records</h1>
+
+    <form method="get" action="/legacy">
+        <label>Search original records
+            <input type="search" name="q" th:value="${q}">
+        </label>
+        <button>Search</button>
+        <a href="/legacy">Clear search</a>
+    </form>
+
+    <p>These entries preserve the earlier demo. Confirm original receipts and outgoing quantities before including them in new inventory balances or reports.</p>
+
+    <div class="scroll">
+        <table>
+            <thead>
+            <tr>
+                <th>Item</th><th>Original quantity</th><th>Size</th><th>Gender</th>
+                <th>Color</th><th>Brand</th><th>Received</th><th>Donor</th>
+                <th>Original status</th><th>Value</th><th>School</th><th>Notes</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${rows}">
+                <td th:text="${row.item_name}"></td>
+                <td th:text="${row.quantity}"></td>
+                <td th:text="${row.size}"></td>
+                <td th:text="${row.gender}"></td>
+                <td th:text="${row.color}"></td>
+                <td th:text="${row.brand}"></td>
+                <td th:text="${row.date_received}"></td>
+                <td th:text="${row.donor}"></td>
+                <td th:text="${row.status}"></td>
+                <td th:text="${row.estimated_value}"></td>
+                <td th:text="${row.school}"></td>
+                <td th:text="${row.notes}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

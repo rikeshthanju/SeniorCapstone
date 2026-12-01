@@ -1,136 +1,77 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inventory - Start 1 Spark</title>
-
-    <!-- Connects the CSS file -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Inventory | Start 1 Spark</title>
     <link rel="stylesheet" href="/style.css">
+    <script src="/forms.js" defer></script>
 </head>
-
 <body>
+<header th:replace="~{layout :: header}"></header>
+<main>
+    <!-- Search the inventory and open an item to see its history. -->
+    <h1 th:text="${archived ? 'Archived inventory' : 'Inventory'}">Inventory</h1>
 
-    <!-- Website header -->
-    <header>
-        <h1>In-Kind Inventory Database</h1>
-    </header>
+    <form method="get" action="/inventory">
+        <label>Search inventory
+            <input type="search" name="q" th:value="${q}">
+        </label>
 
-    <!-- Navigation between pages -->
-    <nav>
-        <a href="/">Home</a>
-        <a href="/inventory">Inventory</a>
-    </nav>
+        <label>Category
+            <select name="category">
+                <option value="">All categories</option>
+                <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"
+                        th:selected="${c == categoryFilter}"></option>
+            </select>
+        </label>
 
-    <!-- Main inventory page -->
-    <main>
-        <h2>Current Inventory</h2>
+        <label>Availability or past action
+            <select name="status">
+                <option value="">All</option>
+                <option th:each="s : ${ {'Available','Donated','Distributed','Discarded'} }"
+                        th:value="${s}" th:text="${s}" th:selected="${s == statusFilter}"></option>
+            </select>
+        </label>
 
-        <!-- Opens the Add Inventory Item form -->
-        <p>
-            <a class="button" href="/inventory/add">
-                + Add Inventory Item
-            </a>
-        </p>
+        <label th:if="${admin}">Records
+            <select name="archived">
+                <option value="false">Active</option>
+                <option value="true" th:selected="${archived}">Archived</option>
+            </select>
+        </label>
 
-        <!-- Allows the wide table to scroll horizontally -->
-        <div class="table-container">
+        <button>Search</button>
+        <a href="/inventory">Clear filters</a>
+    </form>
 
-            <!-- Inventory table based on sponsor's spreadsheet -->
-            <table class="inventory-table">
+    <p><a class="button" href="/inventory/add">Receive items</a></p>
+    <p th:if="${items.isEmpty()}">No inventory records match this view.</p>
 
-                <!-- Table headings -->
-                <thead>
-                    <tr>
-                        <th>Item</th>
-                        <th># of items</th>
-                        <th>Size</th>
-                        <th>Gender</th>
-                        <th>Color</th>
-                        <th>Brand</th>
-                        <th>Date Received</th>
-                        <th>Donor</th>
-                        <th>Acknowledged</th>
-                        <th>Status</th>
-                        <th>Value</th>
-                        <th>School</th>
-                        <th>Notes</th>
-                    </tr>
-                </thead>
+    <div class="scroll">
+        <table>
+            <thead>
+            <tr>
+                <th>Item</th><th>Category</th><th>Received</th><th>Available</th>
+                <th>Date received</th><th>Size</th><th>Color</th><th>Brand</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${items}">
+                <td><a th:href="@{/inventory/{id}(id=${row.id})}" th:text="${row.name}"></a></td>
+                <td th:text="${row.category}"></td>
+                <td th:text="${row.received_qty}"></td>
+                <td th:text="${row.remaining}"></td>
+                <td th:text="${row.received}"></td>
+                <td th:text="${row.size}"></td>
+                <td th:text="${row.color}"></td>
+                <td th:text="${row.brand}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
 
-                <!-- Inventory records from PostgreSQL -->
-                <tbody>
-
-                    <!-- Displays a message when no items exist -->
-                    <tr th:if="${#lists.isEmpty(items)}">
-                        <td colspan="13">
-                            No inventory items found.
-                        </td>
-                    </tr>
-
-                    <!-- Creates a row for each inventory item -->
-                    <tr th:each="item : ${items}">
-
-                        <!-- Item name -->
-                        <td th:text="${item['name']}"></td>
-
-                        <!-- Quantity -->
-                        <td th:text="${item['quantity']}"></td>
-
-                        <!-- Size -->
-                        <td th:text="${item['size']}"></td>
-
-                        <!-- Gender -->
-                        <td th:text="${item['gender']}"></td>
-
-                        <!-- Color -->
-                        <td th:text="${item['color']}"></td>
-
-                        <!-- Brand -->
-                        <td th:text="${item['brand']}"></td>
-
-                        <!-- Date received -->
-                        <td th:text="${item['date_received']}"></td>
-
-                        <!-- Donor -->
-                        <td th:text="${item['donor']}"></td>
-
-                        <!-- Acknowledgment status -->
-                        <td>
-                            <span class="acknowledged-label"
-                                  th:text="${item['acknowledged']}">
-                            </span>
-                        </td>
-
-                        <!-- Inventory status with colored labels -->
-                        <td>
-                            <span class="status-label"
-                                  th:classappend="${item['status'] == 'In Stock' ? 'status-stock' : (item['status'] == 'Given to Partner' ? 'status-given' : 'status-other')}"
-                                  th:text="${item['status']}">
-                            </span>
-                        </td>
-
-                        <!-- Estimated value formatted as dollars -->
-                        <td th:text="${item['value'] == null ? '' : '$' + #numbers.formatDecimal(item['value'], 1, 2)}">
-                        </td>
-
-                        <!-- Assigned school -->
-                        <td>
-                            <span class="school-label"
-                                  th:text="${item['school']}">
-                            </span>
-                        </td>
-
-                        <!-- Additional notes -->
-                        <td th:text="${item['notes']}"></td>
-
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </main>
-
+    <p th:if="${admin}"><a href="/legacy">Review original spreadsheet-format records</a></p>
+</main>
 </body>
 </html>

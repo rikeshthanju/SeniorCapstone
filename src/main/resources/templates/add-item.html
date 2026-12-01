@@ -1,171 +1,124 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Inventory Item - Start 1 Spark</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title th:text="${editing == null ? 'Receive items | Start 1 Spark' : 'Edit inventory | Start 1 Spark'}"></title>
     <link rel="stylesheet" href="/style.css">
+    <script src="/forms.js" defer></script>
 </head>
-
 <body>
+<header th:replace="~{layout :: header}"></header>
+<main>
+    <!-- Intake and editing share this form so their dropdowns stay consistent. -->
+    <h1 th:text="${editing == null ? 'Receive items' : 'Edit inventory record'}"></h1>
+    <p>Category, item and quantity are required. A new donation also needs a donor and receipt date. Other item details are optional.</p>
 
-    <!-- Website header -->
-    <header>
-        <h1>In-Kind Inventory Database</h1>
-        <p>Inventory Management System</p>
-    </header>
+    <form method="post"
+          th:action="${editing == null} ? @{/inventory/add} : @{/setup/items/{id}/edit(id=${editing.id})}">
 
-    <!-- Navigation links -->
-    <nav>
-        <a href="/">Home</a>
-        <a href="/inventory">Inventory</a>
-    </nav>
+        <div th:if="${donation == null}">
+            <label>Donor
+                <select required name="donorId">
+                    <option value="">Select donor</option>
+                    <option th:each="row : ${donors}" th:value="${row.id}"
+                            th:text="${row.display_name}"></option>
+                </select>
+            </label>
+            <p th:if="${donors.isEmpty()}">Ask an administrator to add a donor in Manage lists.</p>
+            <label>Date received
+                <input required type="date" name="received" th:value="${today}" th:max="${today}">
+            </label>
+        </div>
 
-    <!-- Main content -->
-    <main>
-        <h2>Add Inventory Item</h2>
+        <!-- Additional items use the donor and date already on the receipt. -->
+        <div th:if="${donation != null}">
+            <p th:text="|Donation #${donation.id}, received on ${donation.received}|"></p>
+            <input type="hidden" name="donationId" th:value="${donation.id}">
+        </div>
 
-        <p>
-            Enter the information for the new inventory item.
-            Fields marked with * are required.
-        </p>
+        <input th:if="${editing != null}" type="hidden" name="revision" th:value="${editing.revision}">
 
-        <!-- Displays any form errors -->
-        <p class="form-error"
-           th:if="${error}"
-           th:text="${error}">
-        </p>
-
-        <!-- Sends inventory data to Java -->
-        <form class="inventory-form"
-              action="/inventory/add"
-              method="post">
-
-            <!-- Item Name -->
-            <label for="name">Item Name *</label>
-            <input type="text"
-                   id="name"
-                   name="name"
-                   maxlength="150"
-                   required>
-
-            <!-- Quantity -->
-            <label for="quantity"># of Items *</label>
-            <input type="number"
-                   id="quantity"
-                   name="quantity"
-                   min="0"
-                   required>
-
-            <!-- Size -->
-            <label for="size">Size</label>
-            <input type="text"
-                   id="size"
-                   name="size"
-                   maxlength="50"
-                   placeholder="Example: 4, Medium, Large">
-
-            <!-- Gender - typeable field -->
-            <label for="gender">Gender</label>
-            <input type="text"
-                   id="gender"
-                   name="gender"
-                   maxlength="50"
-                   placeholder="Enter gender">
-
-            <!-- Color -->
-            <label for="color">Color</label>
-            <input type="text"
-                   id="color"
-                   name="color"
-                   maxlength="50"
-                   placeholder="Example: Light Blue">
-
-            <!-- Brand -->
-            <label for="brand">Brand</label>
-            <input type="text"
-                   id="brand"
-                   name="brand"
-                   maxlength="100"
-                   placeholder="Example: Adidas">
-
-            <!-- Date Received -->
-            <label for="dateReceived">Date Received</label>
-            <input type="date"
-                   id="dateReceived"
-                   name="dateReceived">
-
-            <!-- Donor -->
-            <label for="donor">Donor</label>
-            <input type="text"
-                   id="donor"
-                   name="donor"
-                   maxlength="150"
-                   placeholder="Enter donor name">
-
-            <!-- Acknowledged - sponsor options -->
-            <label for="acknowledged">Acknowledged</label>
-            <select id="acknowledged" name="acknowledged">
-                <option value="">Select Acknowledgment</option>
-                <option value="Y">Y</option>
-                <option value="N">N</option>
-                <option value="n/a">n/a</option>
-                <option value="Acknowledged">Acknowledged</option>
+        <label>Category
+            <select id="category" name="category" required>
+                <option value="">Select category</option>
+                <option th:each="choice : ${categories}" th:value="${choice}" th:text="${choice}"
+                        th:selected="${editing != null and editing.category == choice}"></option>
             </select>
+        </label>
 
-            <!-- Status - sponsor options -->
-            <label for="status">Status *</label>
-            <select id="status" name="status" required>
-                <option value="" disabled selected>
-                    Select Status
-                </option>
-                <option value="Given to Partner">
-                    Given to Partner
-                </option>
-                <option value="In Stock">In Stock</option>
-                <option value="Discarded">Discarded</option>
-                <option value="Status">Status</option>
-                <option value="Partially Donated">
-                    Partially Donated
-                </option>
-                <option value="Donated">Donated</option>
+        <label>Item
+            <select id="catalog" name="catalogId" required>
+                <option value="">Select item</option>
+                <option th:each="c : ${catalog}" th:value="${c.id}" th:text="${c.name}"
+                        th:selected="${editing != null and editing.catalog_id == c.id}"
+                        th:attr="data-category=${c.category},data-group=${c.size_group},data-rate=${c.suggested_unit_value}"></option>
             </select>
+        </label>
 
-            <!-- Estimated Value -->
-            <label for="value">Value ($)</label>
-            <input type="number"
-                   id="value"
-                   name="value"
-                   min="0"
-                   step="0.01"
-                   placeholder="Example: 40.00">
+        <label>Quantity received
+            <input required type="number" name="quantity" min="1" th:value="${editing?.received_qty}">
+        </label>
 
-            <!-- School -->
-            <label for="school">School</label>
-            <input type="text"
-                   id="school"
-                   name="school"
-                   maxlength="150"
-                   placeholder="Example: FCMS">
+        <label>Size
+            <select id="size" name="size">
+                <option value="">Unknown</option>
+                <option th:selected="${editing != null and editing.size == 'N/A'}">N/A</option>
+                <optgroup label="Numeric" data-group="Numeric">
+                    <option th:each="choice : ${numeric}" th:value="${choice}" th:text="${choice}"
+                            th:selected="${editing != null and editing.size == choice}"></option>
+                </optgroup>
+                <optgroup label="Clothing" data-group="Clothing">
+                    <option th:each="choice : ${clothing}" th:value="${choice}" th:text="${choice}"
+                            th:selected="${editing != null and editing.size == choice}"></option>
+                </optgroup>
+            </select>
+        </label>
 
-            <!-- Notes -->
-            <label for="notes">Notes</label>
-            <textarea id="notes"
-                      name="notes"
-                      rows="4"
-                      placeholder="Enter additional information"></textarea>
+        <label>Gender
+            <select name="gender">
+                <option value="">Unknown</option>
+                <option th:each="choice : ${genders}" th:value="${choice}" th:text="${choice}"
+                        th:selected="${editing != null and editing.gender == choice}"></option>
+            </select>
+        </label>
 
-            <!-- Save and Cancel buttons -->
-            <div class="form-actions">
-                <button type="submit">Save Item</button>
-                <a class="button secondary-button"
-                   href="/inventory">Cancel</a>
-            </div>
+        <label>Color
+            <select name="color">
+                <option value="">Unknown</option>
+                <option th:each="choice : ${colors}" th:value="${choice}" th:text="${choice}"
+                        th:selected="${editing != null and editing.color == choice}"></option>
+            </select>
+        </label>
 
-        </form>
-    </main>
+        <label>Brand
+            <input name="brand" maxlength="100" th:value="${editing?.brand}">
+        </label>
+        <label>Condition (optional)
+            <input name="conditionNote" maxlength="100" th:value="${editing?.condition_note}">
+        </label>
 
+        <fieldset th:if="${admin}">
+            <legend>Valuation</legend>
+            <p th:if="${editing == null}" id="rateHint">A configured item rate is applied when the amount is blank.</p>
+            <label>Amount ($)
+                <input type="number" name="value" min="0" step="0.01" th:value="${editing?.recorded_value}">
+            </label>
+            <label>Amount applies to
+                <select name="basis">
+                    <option>Unit</option>
+                    <option th:selected="${editing != null and editing.value_basis == 'Whole line'}">Whole line</option>
+                </select>
+            </label>
+        </fieldset>
+
+        <label>Item notes
+            <textarea name="notes" maxlength="4000" th:text="${editing?.notes}"></textarea>
+        </label>
+
+        <input type="hidden" name="submission" th:value="${submission}">
+        <button th:text="${editing == null ? 'Save intake' : 'Save changes'}"></button>
+    </form>
+</main>
 </body>
 </html>

@@ -1,0 +1,25 @@
+<!-- Every page uses this header for the logo, menu, and sign-out button. -->
+
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="header">
+    <a class="brand" href="/">
+        <img src="/start1spark.png" alt="Start 1 Spark">
+        Inventory Manager
+    </a>
+
+    <nav aria-label="Main navigation">
+        <a href="/inventory">Inventory</a>
+        <a href="/inventory/add">Receive items</a>
+        <a th:if="${admin}" href="/setup">Manage lists</a>
+        <a th:if="${admin}" href="/reports">Reports</a>
+        <a th:if="${admin}" href="/legacy">Original records</a>
+
+        <form method="post" th:action="@{/logout}">
+            <button>Sign out</button>
+        </form>
+    </nav>
+</header>
+</body>
+</html>

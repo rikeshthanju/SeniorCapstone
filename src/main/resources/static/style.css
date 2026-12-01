@@ -1,344 +1,141 @@
-
-/* =====================================
-   START 1 SPARK INVENTORY SYSTEM
-   ===================================== */
-
-/* General page settings */
-* {
-    box-sizing: border-box;
+:root {
+    --purple: #262262;
+    --orange: #f36d21;
+    --pink: #ee4d9b;
+    --gold: #f5bd17;
 }
+
+* { box-sizing: border-box; }
 
 body {
-    font-family: Arial, sans-serif;
     margin: 0;
-    background-color: #f4f6f8;
-    color: #222;
+    color: #222136;
+    background: #faf9fc;
+    font: 1rem/1.55 system-ui, sans-serif;
 }
-
-/* =====================================
-   HEADER AND NAVIGATION
-   ===================================== */
 
 header {
-    background-color: #245b42;
-    color: white;
-    text-align: center;
-    padding: 25px;
+    background: white;
+    border-bottom: 4px solid var(--gold);
 }
 
-header h1 {
-    margin: 0;
-    font-size: 36px;
+.brand, nav, main {
+    padding: 1rem clamp(1rem, 5vw, 5rem);
 }
 
-header p {
-    margin: 15px 0 0;
-    font-size: 18px;
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    font-weight: 700;
+    font-size: 1.25rem;
+    text-decoration: none;
+}
+
+.brand img {
+    width: 135px;
+    height: auto;
 }
 
 nav {
-    background-color: white;
-    padding: 18px;
-    text-align: center;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.2rem;
+    background: var(--purple);
 }
 
-nav a {
-    color: #245b42;
-    text-decoration: none;
-    font-weight: bold;
-    margin: 0 20px;
-    font-size: 16px;
+nav a, nav button { color: white; }
+
+nav form {
+    margin: 0;
+    padding: 0;
+    background: transparent;
 }
 
-nav a:hover {
+nav button {
+    padding: 0;
     text-decoration: underline;
 }
 
-/* =====================================
-   MAIN CONTENT
-   ===================================== */
-
 main {
-    width: calc(100% - 40px);
-    max-width: 900px;
-    margin: 35px auto;
-    padding: 35px;
-    background-color: white;
-    border-radius: 12px;
+    max-width: 1600px;
+    margin: auto;
+    padding-bottom: 4rem;
 }
 
-main h2 {
-    margin-top: 0;
-    margin-bottom: 20px;
-    font-size: 28px;
+h1, h2, a { color: var(--purple); }
+h1 { margin-bottom: 0.5rem; }
+
+form {
+    background: white;
+    max-width: 42rem;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
 }
 
-/* =====================================
-   HOMEPAGE
-   ===================================== */
-
-.home-content {
-    max-width: 1000px;
-    padding: 40px;
+label {
+    display: block;
+    margin: 0.6rem 0;
+    font-weight: 600;
 }
 
-.home-content h2 {
-    font-size: 28px;
-    line-height: 1.3;
-}
-
-.home-content p {
-    color: #444;
-    font-size: 17px;
-    line-height: 1.7;
-    margin-bottom: 15px;
-}
-
-.home-actions {
-    margin-top: 30px;
-}
-
-/* =====================================
-   INVENTORY TABLE
-   ===================================== */
-
-/* Makes the inventory page wider */
-main:has(.inventory-table) {
-    max-width: 1500px;
-    width: calc(100% - 60px);
-}
-
-/* Keeps the table inside the white container */
-.table-container {
+input, select, textarea {
+    display: block;
     width: 100%;
-    max-width: 100%;
-    overflow-x: auto;
-    margin-top: 20px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
+    padding: 0.55rem;
+    border: 1px solid #817e92;
+    border-radius: 0.25rem;
+    font: inherit;
 }
 
-/* Inventory table */
-.inventory-table {
-    width: 100%;
-    min-width: 1500px;
-    border-collapse: collapse;
-    font-size: 14px;
-}
-
-/* Table headings */
-.inventory-table th {
-    background-color: #e5efe9;
-    color: #245b42;
-    padding: 12px;
-    text-align: left;
-    font-weight: bold;
-    border: 1px solid #ddd;
-    white-space: nowrap;
-}
-
-/* Table cells */
-.inventory-table td {
-    padding: 12px;
-    border: 1px solid #ddd;
-    text-align: left;
-    white-space: nowrap;
-    vertical-align: middle;
-}
-
-/* Alternating row colors */
-.inventory-table tbody tr:nth-child(even) {
-    background-color: #f8faf9;
-}
-
-.inventory-table tbody tr:hover {
-    background-color: #edf5f0;
-}
-
-/* =====================================
-   INVENTORY STATUS LABELS
-   ===================================== */
-
-.status-label {
+button, .button {
     display: inline-block;
-    padding: 5px 12px;
-    border-radius: 15px;
-    font-size: 13px;
-    white-space: nowrap;
-}
-
-.status-stock {
-    background-color: #cfe8ed;
-    color: #175c70;
-}
-
-.status-given {
-    background-color: #d8efc9;
-    color: #356b25;
-}
-
-.status-discarded {
-    background-color: #f8d7da;
-    color: #842029;
-}
-
-.status-partial {
-    background-color: #fff3cd;
-    color: #856404;
-}
-
-.status-donated {
-    background-color: #d1e7dd;
-    color: #0f5132;
-}
-
-.status-other {
-    background-color: #eeeeee;
-    color: #555;
-}
-
-/* =====================================
-   SCHOOL AND ACKNOWLEDGMENT LABELS
-   ===================================== */
-
-.school-label {
-    display: inline-block;
-    padding: 5px 12px;
-    border-radius: 15px;
-    background-color: #dce7fa;
-    color: #234d87;
-}
-
-.acknowledged-label {
-    display: inline-block;
-    padding: 5px 12px;
-    border-radius: 15px;
-    background-color: #e5e7eb;
-    color: #444;
-}
-
-/* =====================================
-   BUTTONS
-   ===================================== */
-
-button,
-.button {
-    display: inline-block;
-    background-color: #245b42;
+    background: var(--purple);
     color: white;
-    padding: 12px 18px;
-    border: none;
-    border-radius: 6px;
+    padding: 0.6rem 1rem;
+    border: 0;
+    border-radius: 0.25rem;
+    font: inherit;
     cursor: pointer;
-    text-decoration: none;
-    font-size: 16px;
-    font-family: Arial, sans-serif;
 }
 
-button:hover,
-.button:hover {
-    background-color: #19442f;
+:focus-visible {
+    outline: 3px solid var(--orange);
+    outline-offset: 2px;
 }
 
-.secondary-button {
-    background-color: #777;
-}
+fieldset { border: 1px solid #c8c6d4; }
+.scroll { overflow-x: auto; }
 
-.secondary-button:hover {
-    background-color: #555;
-}
-
-/* =====================================
-   ADD INVENTORY ITEM FORM
-   ===================================== */
-
-.inventory-form {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    max-width: 650px;
-}
-
-.inventory-form label {
-    font-weight: bold;
-    margin-top: 8px;
-}
-
-.inventory-form input,
-.inventory-form select,
-.inventory-form textarea {
+table {
+    border-collapse: collapse;
+    background: white;
     width: 100%;
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-family: Arial, sans-serif;
-    font-size: 16px;
 }
 
-.inventory-form input:focus,
-.inventory-form select:focus,
-.inventory-form textarea:focus {
-    outline: 2px solid #245b42;
-    outline-offset: 1px;
+th, td {
+    text-align: left;
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid #ddd;
 }
 
-.inventory-form textarea {
-    resize: vertical;
+th {
+    color: var(--purple);
+    border-bottom: 3px solid var(--pink);
 }
 
-/* Save and Cancel buttons */
-.form-actions {
-    display: flex;
-    flex-direction: row;
-    gap: 12px;
-    align-items: center;
-    flex-wrap: wrap;
-    margin-top: 20px;
+dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.25rem 1rem;
 }
 
-.form-actions button,
-.form-actions .button {
-    width: auto;
-}
+dd { margin: 0; }
+[hidden] { display: none !important; }
 
-/* Form error messages */
-.form-error {
-    color: #a32626;
-    background-color: #fce8e8;
-    padding: 12px;
-    border-radius: 6px;
-}
-
-/* =====================================
-   MOBILE AND SMALLER SCREENS
-   ===================================== */
-
-@media (max-width: 768px) {
-
-    header h1 {
-        font-size: 26px;
-    }
-
-    nav a {
-        margin: 0 10px;
-    }
-
-    main {
-        width: calc(100% - 30px);
-        margin: 20px auto;
-        padding: 20px;
-    }
-
-    main:has(.inventory-table) {
-        width: calc(100% - 30px);
-        padding: 15px;
-    }
-
-    .home-content {
-        padding: 25px;
-    }
-
-    .inventory-form {
-        max-width: 100%;
-    }
+@media print {
+    nav, main form, button { display: none; }
+    main, .brand { padding: 0; }
+    .scroll { overflow: visible; }
 }
