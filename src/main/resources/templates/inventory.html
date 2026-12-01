@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Inventory | Start 1 Spark</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/forms.js" defer></script>
+</head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main>
+    <!-- Search the inventory and open an item to see its history. -->
+    <h1 th:text="${archived ? 'Archived inventory' : 'Inventory'}">Inventory</h1>
+
+    <form method="get" action="/inventory">
+        <label>Search inventory
+            <input type="search" name="q" th:value="${q}">
+        </label>
+
+        <label>Category
+            <select name="category">
+                <option value="">All categories</option>
+                <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"
+                        th:selected="${c == categoryFilter}"></option>
+            </select>
+        </label>
+
+        <label>Availability or past action
+            <select name="status">
+                <option value="">All</option>
+                <option th:each="s : ${ {'Available','Donated','Distributed','Discarded'} }"
+                        th:value="${s}" th:text="${s}" th:selected="${s == statusFilter}"></option>
+            </select>
+        </label>
+
+        <label th:if="${admin}">Records
+            <select name="archived">
+                <option value="false">Active</option>
+                <option value="true" th:selected="${archived}">Archived</option>
+            </select>
+        </label>
+
+        <button>Search</button>
+        <a href="/inventory">Clear filters</a>
+    </form>
+
+    <p><a class="button" href="/inventory/add">Receive items</a></p>
+    <p th:if="${items.isEmpty()}">No inventory records match this view.</p>
+
+    <div class="scroll">
+        <table>
+            <thead>
+            <tr>
+                <th>Item</th><th>Category</th><th>Received</th><th>Available</th>
+                <th>Date received</th><th>Size</th><th>Color</th><th>Brand</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${items}">
+                <td><a th:href="@{/inventory/{id}(id=${row.id})}" th:text="${row.name}"></a></td>
+                <td th:text="${row.category}"></td>
+                <td th:text="${row.received_qty}"></td>
+                <td th:text="${row.remaining}"></td>
+                <td th:text="${row.received}"></td>
+                <td th:text="${row.size}"></td>
+                <td th:text="${row.color}"></td>
+                <td th:text="${row.brand}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p th:if="${admin}"><a href="/legacy">Review original spreadsheet-format records</a></p>
+</main>
+</body>
+</html>

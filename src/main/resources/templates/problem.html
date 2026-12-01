@@ -1,0 +1,20 @@
+<!-- HomeController sends the reason an entry failed. This page shows it to the person filling out the form. -->
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Check your entry | Start 1 Spark</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/forms.js" defer></script>
+</head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main>
+    <h1>Check your entry</h1>
+    <p th:text="${message}"></p>
+    <button type="button" id="back">Return to form</button>
+    <a href="/inventory">View inventory</a>
+</main>
+</body>
+</html>

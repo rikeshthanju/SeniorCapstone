@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Item history | Start 1 Spark</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/forms.js" defer></script>
+</head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main>
+    <!-- Show the item's balance, details and pickup history. -->
+    <h1>Item history</h1>
+    <h2 th:text="${line.name}"></h2>
+    <p><strong th:text="${line.remaining}"></strong> available of <span th:text="${line.received_qty}"></span> received.</p>
+
+    <dl>
+        <dt>Date received</dt><dd th:text="${line.received}"></dd>
+        <dt>Category</dt><dd th:text="${line.category}"></dd>
+        <dt>Size</dt><dd th:text="${line.size}"></dd>
+        <dt>Gender</dt><dd th:text="${line.gender}"></dd>
+        <dt>Color</dt><dd th:text="${line.color}"></dd>
+        <dt>Brand</dt><dd th:text="${line.brand}"></dd>
+        <dt>Condition</dt><dd th:text="${line.condition_note}"></dd>
+        <dt>Notes</dt><dd th:text="${line.notes}"></dd>
+    </dl>
+
+    <p th:if="${admin}" th:text="|Donor: ${line.display_name}|"></p>
+    <p th:if="${admin and line.recorded_value != null}"
+       th:text="|Recorded value: $${line.recorded_value} (${line.value_basis})|"></p>
+
+    <a th:href="@{/inventory/add(donationId=${line.donation_id})}">Add another item to this donation</a>
+
+    <details th:if="${admin}">
+        <summary>Correct the date received</summary>
+        <form method="post" th:action="@{/setup/receipt-date/{id}(id=${line.id})}">
+            <p>This changes the receipt date for every item in this donation.</p>
+            <label>Actual date received
+                <input type="date" name="received" th:value="${line.received}" th:max="${today}" required>
+            </label>
+            <button>Save receipt date</button>
+        </form>
+    </details>
+
+    <section th:if="${admin}">
+        <a th:unless="${line.archived}"
+           th:href="@{/setup/items/{id}/edit(id=${line.id})}">Edit inventory record</a>
+        <form method="post" th:action="@{/setup/items/{id}/archive(id=${line.id})}">
+            <input type="hidden" name="revision" th:value="${line.revision}">
+            <input type="hidden" name="archived" th:value="${!line.archived}">
+            <p>Archived items keep their balance and history. Restore an item to record another pickup.</p>
+            <button th:text="${line.archived ? 'Restore item' : 'Archive item'}"></button>
+        </form>
+    </section>
+
+    <h2>Status history</h2>
+    <div class="scroll">
+        <table>
+            <thead>
+            <tr>
+                <th>Date</th><th>Action</th><th>Quantity</th><th>School</th>
+                <th>Destination details</th><th>Notes</th><th>Entered by</th>
+            </tr>
+            </thead>
+            <tbody>
+            <!-- The first entry shows how many units originally came in. -->
+            <tr class="initial-status">
+                <td th:text="${line.received}"></td><td>Available</td>
+                <td th:text="${line.received_qty}"></td><td></td><td></td><td></td>
+                <td th:text="${line.recorded_by}"></td>
+            </tr>
+            <tr th:each="row : ${history}">
+                <td th:text="${row.event_date}"></td>
+                <td th:text="${row.action}"></td>
+                <td th:text="${row.qty}"></td>
+                <td th:text="${row.school}"></td>
+                <td th:text="${row.destination}"></td>
+                <td th:text="${row.notes}"></td>
+                <td th:text="${row.recorded_by}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Each submission records one outgoing quantity. -->
+    <form th:if="${line.remaining > 0 and !line.archived}" method="post"
+          th:action="@{/inventory/{id}/outgoing(id=${line.id})}">
+        <h2>Record outgoing items</h2>
+
+        <label>Action
+            <select id="action" name="action">
+                <option>Distributed</option>
+                <option th:if="${admin}">Donated</option>
+                <option th:if="${admin}">Discarded</option>
+            </select>
+        </label>
+
+        <label>Quantity
+            <input name="quantity" type="number" min="1" th:max="${line.remaining}" required>
+        </label>
+
+        <p id="outgoingDates"
+           th:text="|Choose the day the items went out, from ${line.received} through ${today}.|"></p>
+        <label>Date items went out
+            <input aria-describedby="outgoingDates" type="date" name="date"
+                   th:value="${today}" th:min="${line.received}" th:max="${today}" required>
+        </label>
+
+        <label id="schoolLabel">School
+    <select name="schoolId" required>
+        <option value="">Select school</option>
+        <option th:each="row : ${schools}" th:value="${row.id}" th:text="${row.name}"></option>
+        <option value="0">Other destination (not on the list)</option>
+    </select>
+</label>
+<label id="destinationLabel" hidden>Where are the items going?
+    <input name="destination" maxlength="250" placeholder="Enter the receiving place" disabled>
+</label>
+
+        <label>Transaction notes
+            <textarea name="notes" maxlength="4000"></textarea>
+        </label>
+
+        <input type="hidden" name="submission" th:value="${submission}">
+        <button>Save transaction</button>
+    </form>
+</main>
+</body>
+</html>

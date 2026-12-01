@@ -1,0 +1,141 @@
+:root {
+    --purple: #262262;
+    --orange: #f36d21;
+    --pink: #ee4d9b;
+    --gold: #f5bd17;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    color: #222136;
+    background: #faf9fc;
+    font: 1rem/1.55 system-ui, sans-serif;
+}
+
+header {
+    background: white;
+    border-bottom: 4px solid var(--gold);
+}
+
+.brand, nav, main {
+    padding: 1rem clamp(1rem, 5vw, 5rem);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    font-weight: 700;
+    font-size: 1.25rem;
+    text-decoration: none;
+}
+
+.brand img {
+    width: 135px;
+    height: auto;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.2rem;
+    background: var(--purple);
+}
+
+nav a, nav button { color: white; }
+
+nav form {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+}
+
+nav button {
+    padding: 0;
+    text-decoration: underline;
+}
+
+main {
+    max-width: 1600px;
+    margin: auto;
+    padding-bottom: 4rem;
+}
+
+h1, h2, a { color: var(--purple); }
+h1 { margin-bottom: 0.5rem; }
+
+form {
+    background: white;
+    max-width: 42rem;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+}
+
+label {
+    display: block;
+    margin: 0.6rem 0;
+    font-weight: 600;
+}
+
+input, select, textarea {
+    display: block;
+    width: 100%;
+    padding: 0.55rem;
+    border: 1px solid #817e92;
+    border-radius: 0.25rem;
+    font: inherit;
+}
+
+button, .button {
+    display: inline-block;
+    background: var(--purple);
+    color: white;
+    padding: 0.6rem 1rem;
+    border: 0;
+    border-radius: 0.25rem;
+    font: inherit;
+    cursor: pointer;
+}
+
+:focus-visible {
+    outline: 3px solid var(--orange);
+    outline-offset: 2px;
+}
+
+fieldset { border: 1px solid #c8c6d4; }
+.scroll { overflow-x: auto; }
+
+table {
+    border-collapse: collapse;
+    background: white;
+    width: 100%;
+}
+
+th, td {
+    text-align: left;
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    color: var(--purple);
+    border-bottom: 3px solid var(--pink);
+}
+
+dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.25rem 1rem;
+}
+
+dd { margin: 0; }
+[hidden] { display: none !important; }
+
+@media print {
+    nav, main form, button { display: none; }
+    main, .brand { padding: 0; }
+    .scroll { overflow: visible; }
+}

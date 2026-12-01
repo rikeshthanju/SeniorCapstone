@@ -1,0 +1,95 @@
+<!-- Admins add donors, schools, and items here so staff can pick them from the forms. -->
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Manage lists | Start 1 Spark</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/forms.js" defer></script>
+</head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main>
+    <h1>Manage lists</h1>
+
+    <h2>Donors</h2>
+    <ul><li th:each="d : ${donors}" th:text="${d.display_name}"></li></ul>
+
+    <form method="post" th:action="@{/setup/donor}">
+        <label>Donor type
+            <select name="kind" id="kind">
+                <option>Individual</option>
+                <option>Organization</option>
+            </select>
+        </label>
+        <label id="firstLabel">First name <input name="firstName" maxlength="100"></label>
+        <label id="lastLabel">Last name <input name="lastName" maxlength="100"></label>
+        <label id="orgLabel">Organization name <input name="organization" maxlength="200"></label>
+        <button>Add donor</button>
+    </form>
+
+    <h2>Partner schools</h2>
+    <ul><li th:each="s : ${schools}" th:text="${s.name}"></li></ul>
+
+    <form method="post" th:action="@{/setup/school}">
+        <label>School name <input name="name" maxlength="150" required></label>
+        <button>Add school</button>
+    </form>
+
+    <h2>Add category</h2>
+<form method="post" th:action="@{/setup/category}">
+    <label>Category name <input name="name" maxlength="100" required></label>
+    <button>Add category</button>
+</form>
+
+<h2 id="item-catalog">Item catalog</h2>
+    <form method="post" th:action="@{/setup/catalog}">
+        <label>Category
+            <select name="category">
+                <option th:each="choice : ${categories}" th:text="${choice}"
+                        th:value="${choice}"></option>
+            </select>
+        </label>
+        <label>Item name <input name="name" maxlength="150" required></label>
+        <label>Size choices
+            <select name="sizeGroup">
+                <option>General</option>
+                <option>Numeric</option>
+                <option>Clothing</option>
+            </select>
+        </label>
+        <button>Add catalog item</button>
+    </form>
+
+    <h2>Reference values</h2>
+    <p>Enter a sponsor-approved amount per unit. Leaving the amount blank removes the suggestion for future donations.</p>
+
+    <div class="scroll">
+        <table>
+            <thead><tr><th>Category</th><th>Item</th><th>Current unit value ($)</th></tr></thead>
+            <tbody>
+            <tr th:each="row : ${catalog}">
+                <td th:text="${row.category}"></td>
+                <td th:text="${row.name}"></td>
+                <td th:text="${row.suggested_unit_value}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <form method="post" th:action="@{/setup/value}">
+        <label>Item
+            <select name="catalogId">
+                <option th:each="c : ${catalog}" th:value="${c.id}"
+                        th:text="|${c.category} / ${c.name}|"></option>
+            </select>
+        </label>
+        <label>Reference value per unit ($)
+            <input name="unitValue" type="number" min="0" step="0.01">
+        </label>
+        <button>Save reference value</button>
+    </form>
+</main>
+</body>
+</html>

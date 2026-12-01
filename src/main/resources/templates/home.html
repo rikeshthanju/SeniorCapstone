@@ -1,0 +1,22 @@
+<!-- This is the first page after login. The two links open the inventory list and the intake form. -->
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>In-kind inventory | Start 1 Spark</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/forms.js" defer></script>
+</head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main>
+    <h1>In-kind Inventory</h1>
+    <p>Receive donated items, check available quantities and record where items go.</p>
+    <p>
+        <a class="button" href="/inventory">View inventory</a>
+        <a href="/inventory/add">Receive a donation</a>
+    </p>
+</main>
+</body>
+</html>

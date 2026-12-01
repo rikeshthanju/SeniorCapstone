@@ -1,0 +1,61 @@
+<!-- HomeController adds up the donations and school deliveries for the dates chosen here. -->
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Donation and distribution reports | Start 1 Spark</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/forms.js" defer></script>
+</head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main>
+    <h1>Donation and distribution reports</h1>
+
+    <form method="get" action="/reports">
+        <label>From <input type="date" name="from" th:value="${from}" required></label>
+        <label>Through <input type="date" name="through" th:value="${through}" required></label>
+        <button>Apply dates</button>
+    </form>
+
+    <p>Period <span th:text="${from}"></span> through <span th:text="${through}"></span></p>
+    <button type="button" id="print">Print / Save PDF</button>
+
+    <h2>Donations by donor</h2>
+    <div class="scroll">
+        <table>
+            <thead>
+            <tr>
+                <th>Donor</th><th>Separate donations</th><th>Units received</th>
+                <th>Known value ($)</th><th>Lines missing value</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${donors}">
+                <td th:text="${row.display_name}"></td>
+                <td th:text="${row.gifts}"></td>
+                <td th:text="${row.units}"></td>
+                <td th:text="${row.known_value}"></td>
+                <td th:text="${row.unvalued}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2>Distributions by school</h2>
+    <div class="scroll">
+        <table>
+            <thead><tr><th>School</th><th>Item</th><th>Units received by school</th></tr></thead>
+            <tbody>
+            <tr th:each="row : ${schools}">
+                <td th:text="${row.name}"></td>
+                <td th:text="${row.item}"></td>
+                <td th:text="${row.units}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>
